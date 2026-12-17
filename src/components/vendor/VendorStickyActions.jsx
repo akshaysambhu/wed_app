@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function VendorStickyActions({ vendor, savedStatus, compareStatus, onSave, onCompare, onEnquire }) {
+export default function VendorStickyActions({ vendor, savedStatus, compareStatus, onSave, onCompare, onEnquire, onBookNow }) {
   return (
     <>
       {/* Desktop Sticky Bottom Bar */}
@@ -51,9 +51,15 @@ export default function VendorStickyActions({ vendor, savedStatus, compareStatus
               </button>
               <button
                 onClick={onEnquire}
+                className="hidden sm:flex bg-white border border-[#D4C5B9] hover:border-[#6B3037] text-[#1C1917] font-medium py-2.5 px-4 rounded-xl transition-colors text-sm"
+              >
+                Send Enquiry
+              </button>
+              <button
+                onClick={onBookNow || onEnquire}
                 className="bg-[#6B3037] hover:bg-[#52242A] text-white font-medium py-2.5 px-5 rounded-xl transition-colors text-sm shadow-md"
               >
-                Send Enquiry →
+                Book Now →
               </button>
             </div>
           </div>

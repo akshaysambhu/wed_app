@@ -441,9 +441,18 @@ export default function ExplorePage() {
   const [filterRating, setFilterRating] = useState('all');
   const [filterAvailability, setFilterAvailability] = useState('all');
 
-  // Sort State
-  // 'recommended' | 'highest_rated' | 'most_reviewed' | 'newest' | 'price_low' | 'price_high'
-  const [sortBy, setSortBy] = useState('recommended');
+  // Sort State: 'random' (default) | 'price' | 'locality' | 'availability'
+  const [sortBy, setSortBy] = useState('random');
+
+  // Randomize vendors on open so different kinds of vendors appear in random order
+  const shuffledVendors = useMemo(() => {
+    const arr = [...ALL_VENDORS];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }, []);
 
   // Quick search example click
   const handleQuickSearch = (term) => {
@@ -471,7 +480,7 @@ export default function ExplorePage() {
     setFilterPrice('all');
     setFilterRating('all');
     setFilterAvailability('all');
-    setSortBy('recommended');
+    setSortBy('random');
   };
 
   // Matching algorithm for items
@@ -544,21 +553,27 @@ export default function ExplorePage() {
     });
   };
 
-  // Sort application
+  // Sort application (Price, Locality, Availability)
   const applySort = (items) => {
+    if (sortBy === 'random') return [...items];
     return [...items].sort((a, b) => {
-      if (sortBy === 'highest_rated') return (b.rating || 0) - (a.rating || 0);
-      if (sortBy === 'most_reviewed') return (b.reviewsCount || 0) - (a.reviewsCount || 0);
-      if (sortBy === 'price_low') return (a.priceRaw || 0) - (b.priceRaw || 0);
-      if (sortBy === 'price_high') return (b.priceRaw || 0) - (a.priceRaw || 0);
-      if (sortBy === 'newest') return (b.id || '').localeCompare(a.id || '');
-      // 'recommended': default relevance match
+      if (sortBy === 'price') return (a.priceRaw || 0) - (b.priceRaw || 0);
+      if (sortBy === 'locality') return (a.city || a.location || '').localeCompare(b.city || b.location || '');
+      if (sortBy === 'availability') {
+        const score = (item) => {
+          const av = (item.availability || '').toLowerCase();
+          if (av.includes('available')) return 3;
+          if (av.includes('accepting') || av.includes('booking')) return 2;
+          return 1;
+        };
+        return score(b) - score(a);
+      }
       return 0;
     });
   };
 
   // Filtered & Sorted Lists
-  const filteredVendors = useMemo(() => applySort(applyFilters(ALL_VENDORS)), [query, filterLocation, filterEvent, filterService, filterPrice, filterRating, filterAvailability, sortBy]);
+  const filteredVendors = useMemo(() => applySort(applyFilters(shuffledVendors)), [shuffledVendors, query, filterLocation, filterEvent, filterService, filterPrice, filterRating, filterAvailability, sortBy]);
   const filteredVenues = useMemo(() => applySort(applyFilters(ALL_VENUES)), [query, filterLocation, filterEvent, filterService, filterPrice, filterRating, filterAvailability, sortBy]);
   const filteredServices = useMemo(() => applySort(applyFilters(ALL_SERVICES)), [query, filterLocation, filterEvent, filterService, filterPrice, filterRating, filterAvailability, sortBy]);
   const filteredStories = useMemo(() => applySort(applyFilters(ALL_STORIES)), [query, filterLocation, filterEvent, filterService, filterPrice, filterRating, filterAvailability, sortBy]);
@@ -572,8 +587,8 @@ export default function ExplorePage() {
 
   // Universal Item Handlers: View, Shortlist, Discuss
   const handleView = (type, item) => {
-    if (type === 'vendor' && item.slug) {
-      navigate(`/vendor/${item.slug}`);
+    if (type === 'vendor') {
+      navigate(`/vendor/${item.slug || item.id}`);
     } else if (type === 'story') {
       openModal('real_wedding', item);
     } else {
@@ -821,12 +836,10 @@ export default function ExplorePage() {
                   onChange={e => setSortBy(e.target.value)}
                   className="w-full bg-[#FAF8F5] border border-[#EAE3DA] rounded-xl px-3 py-1.5 text-xs font-semibold text-[#1C1917] focus:outline-none"
                 >
-                  <option value="recommended">Recommended</option>
-                  <option value="highest_rated">Highest Rated</option>
-                  <option value="most_reviewed">Most Reviewed</option>
-                  <option value="newest">Newest</option>
-                  <option value="price_low">Price: Low to High</option>
-                  <option value="price_high">Price: High to Low</option>
+                  <option value="random">Sort by...</option>
+                  <option value="price">Price</option>
+                  <option value="locality">Locality</option>
+                  <option value="availability">Availability</option>
                 </select>
               </div>
 
@@ -925,7 +938,7 @@ export default function ExplorePage() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredVendors.slice(0, activeGroup === 'all' ? 3 : 50).map(item => (
+                {filteredVendors.map(item => (
                   <ResultCard
                     key={item.id}
                     item={item}
@@ -934,6 +947,42 @@ export default function ExplorePage() {
                     onView={() => handleView('vendor', item)}
                     onShortlist={() => handleShortlist(item)}
                     onDiscuss={() => handleDiscuss('vendor', item)}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* 2. INSPIRATIONS GROUP (Right below Vendors) */}
+          {(activeGroup === 'all' || activeGroup === 'photos') && filteredPhotos.length > 0 && (
+            <section>
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl">🖼️</span>
+                  <h2 className="text-xl font-bold text-[#1C1917]">Inspirations</h2>
+                  <span className="text-xs font-bold bg-[#EAE3DA] text-[#57534E] px-2 py-0.5 rounded-full">
+                    {filteredPhotos.length}
+                  </span>
+                </div>
+                {activeGroup === 'all' && (
+                  <button
+                    onClick={() => setActiveGroup('photos')}
+                    className="text-xs font-semibold text-[#8E4A49] hover:underline"
+                  >
+                    View all {filteredPhotos.length} inspirations →
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                {filteredPhotos.slice(0, activeGroup === 'all' ? 8 : 50).map(item => (
+                  <PhotoResultCard
+                    key={item.id}
+                    item={item}
+                    isShortlisted={isShortlisted(item.id)}
+                    onView={() => handleView('photo', item)}
+                    onShortlist={() => handleShortlist(item)}
+                    onDiscuss={() => handleDiscuss('inspiration', item)}
                   />
                 ))}
               </div>
@@ -1051,41 +1100,7 @@ export default function ExplorePage() {
             </section>
           )}
 
-          {/* 5. PHOTOS GROUP */}
-          {(activeGroup === 'all' || activeGroup === 'photos') && filteredPhotos.length > 0 && (
-            <section>
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <span className="text-xl">🖼️</span>
-                  <h2 className="text-xl font-bold text-[#1C1917]">Inspiration Photos</h2>
-                  <span className="text-xs font-bold bg-[#EAE3DA] text-[#57534E] px-2 py-0.5 rounded-full">
-                    {filteredPhotos.length}
-                  </span>
-                </div>
-                {activeGroup === 'all' && (
-                  <button
-                    onClick={() => setActiveGroup('photos')}
-                    className="text-xs font-semibold text-[#8E4A49] hover:underline"
-                  >
-                    View all {filteredPhotos.length} photos →
-                  </button>
-                )}
-              </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                {filteredPhotos.slice(0, activeGroup === 'all' ? 4 : 50).map(item => (
-                  <PhotoResultCard
-                    key={item.id}
-                    item={item}
-                    isShortlisted={isShortlisted(item.id)}
-                    onView={() => handleView('photo', item)}
-                    onShortlist={() => handleShortlist(item)}
-                    onDiscuss={() => handleDiscuss('inspiration', item)}
-                  />
-                ))}
-              </div>
-            </section>
-          )}
 
           {/* 6. PACKAGES GROUP */}
           {(activeGroup === 'all' || activeGroup === 'packages') && filteredPackages.length > 0 && (
@@ -1172,7 +1187,10 @@ export default function ExplorePage() {
 
 function ResultCard({ item, type, isShortlisted, onView, onShortlist, onDiscuss }) {
   return (
-    <div className="bg-white rounded-3xl border border-[#EAE3DA] overflow-hidden shadow-xs hover:shadow-xl hover:border-[#6B3037]/40 transition-all flex flex-col group">
+    <div
+      onClick={onView}
+      className="bg-white rounded-3xl border border-[#EAE3DA] overflow-hidden shadow-xs hover:shadow-xl hover:border-[#6B3037]/40 transition-all flex flex-col group cursor-pointer"
+    >
       {/* Thumbnail */}
       <div className="h-48 sm:h-52 relative overflow-hidden bg-[#F4EFEA]">
         <img
@@ -1243,7 +1261,7 @@ function ResultCard({ item, type, isShortlisted, onView, onShortlist, onDiscuss 
             {/* 1. View */}
             <button
               type="button"
-              onClick={onView}
+              onClick={(e) => { e.stopPropagation(); onView(); }}
               className="py-2 px-2 bg-[#FAF8F5] hover:bg-[#F4EFEA] text-[#1C1917] font-semibold text-xs rounded-xl border border-[#EAE3DA] transition-colors text-center"
               title="View full details"
             >
@@ -1253,7 +1271,7 @@ function ResultCard({ item, type, isShortlisted, onView, onShortlist, onDiscuss 
             {/* 2. Shortlist */}
             <button
               type="button"
-              onClick={onShortlist}
+              onClick={(e) => { e.stopPropagation(); onShortlist(); }}
               className={`py-2 px-2 text-xs font-semibold rounded-xl border transition-all text-center flex items-center justify-center gap-1 ${
                 isShortlisted
                   ? 'bg-amber-50 text-amber-900 border-amber-300 font-bold'
@@ -1268,7 +1286,7 @@ function ResultCard({ item, type, isShortlisted, onView, onShortlist, onDiscuss 
             {/* 3. Discuss */}
             <button
               type="button"
-              onClick={onDiscuss}
+              onClick={(e) => { e.stopPropagation(); onDiscuss(); }}
               className="py-2 px-2 bg-[#1C1917] hover:bg-[#6B3037] text-white font-semibold text-xs rounded-xl transition-colors shadow-xs text-center flex items-center justify-center gap-1 active:scale-95"
               title="Discuss with partner in floating Messenger"
             >

@@ -3,12 +3,13 @@
  * Used across: VendorDiscovery, ShortlistPage, FinalisedPage, SearchOverlay
  */
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import ShortlistButton from './ShortlistButton.jsx';
 import DiscussButton from './DiscussButton.jsx';
 import StatusBadge from './StatusBadge.jsx';
 
 export default function VendorCard({ vendor, showStatus = false, showActions = true, compact = false }) {
+  const navigate = useNavigate();
   const profileLink = vendor.slug
     ? `/vendor/${vendor.slug}`
     : vendor.id === 'vendor-1'
@@ -17,13 +18,20 @@ export default function VendorCard({ vendor, showStatus = false, showActions = t
 
   if (compact) {
     return (
-      <div className="flex items-center gap-3 bg-[#FDFBF7] border border-[#EAE3DA] rounded-xl p-3 hover:shadow-sm transition-shadow">
+      <div
+        onClick={() => navigate(profileLink)}
+        className="flex items-center gap-3 bg-[#FDFBF7] border border-[#EAE3DA] rounded-xl p-3 hover:shadow-sm transition-shadow cursor-pointer"
+      >
         <img src={vendor.image} alt={vendor.name} className="w-12 h-12 rounded-lg object-cover flex-shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-sm text-[#1C1917] truncate">{vendor.name}</p>
           <p className="text-xs text-[#78716C]">{vendor.category} · {vendor.location}</p>
         </div>
-        <Link to={profileLink} className="text-xs text-[#6B3037] font-medium hover:underline flex-shrink-0">
+        <Link
+          to={profileLink}
+          onClick={(e) => e.stopPropagation()}
+          className="text-xs text-[#6B3037] font-medium hover:underline flex-shrink-0"
+        >
           View →
         </Link>
       </div>
@@ -31,7 +39,10 @@ export default function VendorCard({ vendor, showStatus = false, showActions = t
   }
 
   return (
-    <div className="group bg-[#FDFBF7] border border-[#EAE3DA] rounded-2xl overflow-hidden hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 flex flex-col">
+    <div
+      onClick={() => navigate(profileLink)}
+      className="group bg-[#FDFBF7] border border-[#EAE3DA] rounded-2xl overflow-hidden hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 flex flex-col cursor-pointer"
+    >
       {/* Image */}
       <div className="relative aspect-[16/10] overflow-hidden bg-[#F4EFEA]">
         <img
@@ -78,7 +89,7 @@ export default function VendorCard({ vendor, showStatus = false, showActions = t
 
         {/* Action buttons */}
         {showActions && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
             <ShortlistButton vendor={vendor} className="flex-1" />
             <DiscussButton item={vendor} type="vendor" className="flex-1" />
             <Link

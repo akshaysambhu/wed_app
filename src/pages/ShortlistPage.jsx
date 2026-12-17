@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom';
 import { usePlanning } from '../context/PlanningContext.jsx';
 import { VENDORS } from '../data/mockData.js';
 import StatusBadge from '../components/ui/StatusBadge.jsx';
+import FinalisedCard from '../components/planning/FinalisedCard.jsx';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function groupByCategory(items) {
@@ -471,10 +472,11 @@ function LookingForSomethingElse() {
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function ShortlistPage() {
-  const { shortlistItems } = usePlanning();
+  const { shortlistItems, finalisedItems } = usePlanning();
   const [activeCategory, setActiveCategory] = useState('All');
 
   const grouped = groupByCategory(shortlistItems);
+  const finalisedGrouped = groupByCategory(finalisedItems);
   const categories = ['All', ...Object.keys(grouped)];
   const visibleItems = activeCategory === 'All' ? shortlistItems : (grouped[activeCategory] || []);
   const isEmpty = shortlistItems.length === 0;
@@ -598,6 +600,49 @@ export default function ShortlistPage() {
             </div>
           </>
         )}
+
+        {/* ── Finalised Version Below Shortlist ────────────────────────────── */}
+        <section className="mt-16 pt-12 border-t border-[#EAE3DA]">
+          <div className="flex items-end justify-between gap-4 flex-wrap mb-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#8E4A49] mb-1.5">Finalised</p>
+              <h2 className="font-serif text-3xl text-[#1C1917]">Finalised Crew</h2>
+              <p className="text-[#78716C] mt-1 text-sm">
+                Vendors you have moved from your shortlist into your finalised team.
+              </p>
+            </div>
+            <Link
+              to="/finalised"
+              className="px-5 py-2.5 border border-[#D4C5B9] bg-white text-[#1C1917] text-xs font-semibold rounded-xl hover:border-[#1C1917] transition-colors"
+            >
+              Open Full Finalised Page →
+            </Link>
+          </div>
+
+          {finalisedItems.length === 0 ? (
+            <div className="text-center py-12 bg-white border border-[#EAE3DA] rounded-3xl">
+              <p className="text-3xl mb-3">👥</p>
+              <h3 className="font-serif text-xl text-[#1C1917] mb-1.5">No finalised vendors yet</h3>
+              <p className="text-xs text-[#78716C] max-w-sm mx-auto">
+                Click <strong>"✓ Move to Finalised"</strong> on any shortlisted vendor above to see them here.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-8">
+              {Object.entries(finalisedGrouped).map(([category, vendors]) => (
+                <div key={category}>
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="font-serif text-lg text-[#1C1917]">{category}</h3>
+                    <span className="text-xs text-[#A39081]">{vendors.length} finalised</span>
+                  </div>
+                  <div className="space-y-4">
+                    {vendors.map(v => <FinalisedCard key={v.id} vendor={v} />)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
 
         {/* Looking for something else — always at bottom */}
         <div className="mt-16">

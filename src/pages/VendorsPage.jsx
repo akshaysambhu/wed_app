@@ -10,11 +10,25 @@ const FILTERS = ['Event', 'Service', 'Location', 'Budget', 'Rating', 'Availabili
 
 export default function VendorsPage() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState('price');
 
   const filteredVendors = VENDORS.filter(v => {
     return v.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
            v.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
            v.location.toLowerCase().includes(searchQuery.toLowerCase());
+  }).sort((a, b) => {
+    if (sortBy === 'price') return (a.priceRaw || 0) - (b.priceRaw || 0);
+    if (sortBy === 'locality') return (a.location || '').localeCompare(b.location || '');
+    if (sortBy === 'availability') {
+      const score = (item) => {
+        const av = (item.availability || '').toLowerCase();
+        if (av.includes('available')) return 3;
+        if (av.includes('booking') || av.includes('accepting')) return 2;
+        return 1;
+      };
+      return score(b) - score(a);
+    }
+    return 0;
   });
 
   return (
@@ -49,12 +63,14 @@ export default function VendorsPage() {
           
           <div className="flex items-center gap-3 shrink-0 self-start md:self-auto">
             <span className="text-xs font-medium text-[#78716C]">Sort by:</span>
-            <select className="bg-transparent text-sm font-semibold text-[#1C1917] focus:outline-none border-b border-[#D4C5B9] pb-1 cursor-pointer">
-              <option>Recommended</option>
-              <option>Highest Rated</option>
-              <option>Most Reviewed</option>
-              <option>Price Low → High</option>
-              <option>Price High → Low</option>
+            <select
+              value={sortBy}
+              onChange={e => setSortBy(e.target.value)}
+              className="bg-transparent text-sm font-semibold text-[#1C1917] focus:outline-none border-b border-[#D4C5B9] pb-1 cursor-pointer"
+            >
+              <option value="price">Price</option>
+              <option value="locality">Locality</option>
+              <option value="availability">Availability</option>
             </select>
           </div>
         </div>

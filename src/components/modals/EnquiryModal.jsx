@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { usePlanning } from '../../context/PlanningContext.jsx';
 
-export default function EnquiryModal({ vendor, onClose }) {
+export default function EnquiryModal({ vendor, mode = 'enquire', onClose }) {
+  const isBooking = mode === 'book';
   const { showToast } = usePlanning();
   const [form, setForm] = useState({
     name: '',
@@ -19,7 +20,11 @@ export default function EnquiryModal({ vendor, onClose }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     setSubmitted(true);
-    showToast(`Enquiry sent to ${vendor.name}! They typically respond within 2 hours.`);
+    showToast(
+      isBooking
+        ? `Booking request sent to ${vendor.name}! They typically confirm within 2 hours.`
+        : `Enquiry sent to ${vendor.name}! They typically respond within 2 hours.`
+    );
     setTimeout(onClose, 3000);
   };
 
@@ -43,7 +48,7 @@ export default function EnquiryModal({ vendor, onClose }) {
               className="w-12 h-12 rounded-full object-cover border-2 border-[#E8D4CF]"
             />
             <div>
-              <p className="font-serif text-lg text-[#1C1917]">Enquire with {vendor.name}</p>
+              <p className="font-serif text-lg text-[#1C1917]">{isBooking ? `Book ${vendor.name}` : `Enquire with ${vendor.name}`}</p>
               <p className="text-xs text-[#78716C]">★ {vendor.rating} · {vendor.reviewsCount} reviews · Responds in ~2 hrs</p>
             </div>
           </div>
@@ -57,10 +62,10 @@ export default function EnquiryModal({ vendor, onClose }) {
 
         {submitted ? (
           <div className="px-8 py-16 text-center">
-            <div className="w-16 h-16 bg-[#F4EFEA] rounded-full flex items-center justify-center text-2xl mx-auto mb-4">✉️</div>
-            <h3 className="font-serif text-2xl text-[#1C1917] mb-2">Enquiry Sent!</h3>
+            <div className="w-16 h-16 bg-[#F4EFEA] rounded-full flex items-center justify-center text-2xl mx-auto mb-4">{isBooking ? '🎉' : '✉️'}</div>
+            <h3 className="font-serif text-2xl text-[#1C1917] mb-2">{isBooking ? 'Booking Request Sent!' : 'Enquiry Sent!'}</h3>
             <p className="text-[#78716C] text-sm">
-              {vendor.name} has received your enquiry and typically responds within 2 hours.
+              {vendor.name} has received your {isBooking ? 'booking request' : 'enquiry'} and typically responds within 2 hours.
               You'll hear back on <span className="font-medium text-[#1C1917]">{form.email || 'your email'}</span>.
             </p>
           </div>
@@ -143,7 +148,7 @@ export default function EnquiryModal({ vendor, onClose }) {
                 type="submit"
                 className="w-full bg-[#6B3037] hover:bg-[#52242A] text-white font-medium py-4 rounded-xl transition-colors text-sm shadow-lg"
               >
-                Send Enquiry to {vendor.name} →
+                {isBooking ? `Confirm Booking Request with ${vendor.name} →` : `Send Enquiry to ${vendor.name} →`}
               </button>
               <p className="text-center text-xs text-[#A39081] mt-3">
                 No commitment required · Free to enquire · Respond typically within 2 hours

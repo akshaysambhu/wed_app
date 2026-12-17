@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { usePlanning } from '../../context/PlanningContext.jsx';
 
-export default function VendorHero({ vendor, savedStatus, onSave, onEnquire }) {
+export default function VendorHero({ vendor, savedStatus, onSave, onEnquire, onBookNow }) {
   const [activeImg, setActiveImg] = useState(0);
   const thumbImages = vendor.gallery.slice(0, 5).map(g => g.url);
   const { openDiscussion } = usePlanning();
@@ -139,6 +139,14 @@ export default function VendorHero({ vendor, savedStatus, onSave, onEnquire }) {
                 🗓 Check Availability
               </button>
             </div>
+
+            {/* Primary Book Now CTA */}
+            <button
+              onClick={onBookNow || onEnquire}
+              className="w-full flex items-center justify-center gap-2 px-6 py-4 rounded-xl text-sm font-semibold bg-[#6B3037] text-white hover:bg-[#52242A] transition-all duration-200 shadow-md"
+            >
+              Book Now →
+            </button>
           </div>
         </div>
       </div>

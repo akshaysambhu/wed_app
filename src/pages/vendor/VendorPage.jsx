@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { usePlanning } from '../../context/PlanningContext.jsx';
 import { STORIES_BY_AMAL } from '../../data/vendorData.js';
+import { VENDORS } from '../../data/mockData.js';
 import VendorHero from '../../components/vendor/VendorHero.jsx';
 import VendorGallery from '../../components/vendor/VendorGallery.jsx';
 import VendorAbout from '../../components/vendor/VendorAbout.jsx';
@@ -15,9 +16,27 @@ import EnquiryModal from '../../components/modals/EnquiryModal.jsx';
 
 export default function VendorPage() {
   const { id } = useParams();
-  const vendor = STORIES_BY_AMAL; // In production, fetch by id
+  const matchedVendor = VENDORS.find(v => v.id === id || v.slug === id);
+  const vendor = matchedVendor && id !== 'stories-by-amal'
+    ? {
+        ...STORIES_BY_AMAL,
+        id: matchedVendor.id,
+        name: matchedVendor.name,
+        category: matchedVendor.category,
+        location: matchedVendor.location,
+        rating: matchedVendor.rating,
+        reviewsCount: matchedVendor.reviewsCount,
+        startingPrice: matchedVendor.priceFormatted,
+        heroImage: matchedVendor.image,
+        tagline: matchedVendor.description,
+        gallery: [
+          { url: matchedVendor.image, caption: matchedVendor.name, category: matchedVendor.category },
+          ...STORIES_BY_AMAL.gallery.slice(1),
+        ],
+      }
+    : STORIES_BY_AMAL;
   const { isSaved, toggleSave, isInCompare, toggleCompare, openModal, activeModal, closeModal, addNote } = usePlanning();
-  const [showEnquiry, setShowEnquiry] = useState(false);
+  const [enquiryMode, setEnquiryMode] = useState(null); // null | 'enquire' | 'book'
   const [showSticky, setShowSticky] = useState(false);
   const heroRef = useRef(null);
 
@@ -72,7 +91,8 @@ export default function VendorPage() {
           compareStatus={compareStatus}
           onSave={() => toggleSave(vendorAsItem)}
           onCompare={() => toggleCompare(vendorAsItem)}
-          onEnquire={() => setShowEnquiry(true)}
+          onEnquire={() => setEnquiryMode('enquire')}
+          onBookNow={() => setEnquiryMode('book')}
         />
       </div>
 
@@ -109,7 +129,7 @@ export default function VendorPage() {
 
         {/* Packages */}
         <section id="packages">
-          <VendorPackages packages={vendor.packages} onEnquire={() => setShowEnquiry(true)} />
+          <VendorPackages packages={vendor.packages} onEnquire={() => setEnquiryMode('enquire')} />
         </section>
 
         {/* Planning Workspace Strip */}
@@ -168,7 +188,7 @@ export default function VendorPage() {
           <VendorAvailability
             availability={vendor.availability}
             vendor={vendor}
-            onEnquire={() => setShowEnquiry(true)}
+            onEnquire={() => setEnquiryMode('enquire')}
           />
         </section>
 
@@ -193,8 +213,14 @@ export default function VendorPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <button
-              onClick={() => setShowEnquiry(true)}
+              onClick={() => setEnquiryMode('book')}
               className="px-8 py-3.5 bg-[#6B3037] text-white rounded-xl font-medium hover:bg-[#52242A] transition-colors text-sm"
+            >
+              Book Now →
+            </button>
+            <button
+              onClick={() => setEnquiryMode('enquire')}
+              className="px-8 py-3.5 bg-white text-[#1C1917] rounded-xl font-medium hover:bg-[#F4EFEA] transition-colors text-sm"
             >
               Send Enquiry →
             </button>
@@ -219,13 +245,18 @@ export default function VendorPage() {
           compareStatus={compareStatus}
           onSave={() => toggleSave(vendorAsItem)}
           onCompare={() => toggleCompare(vendorAsItem)}
-          onEnquire={() => setShowEnquiry(true)}
+          onEnquire={() => setEnquiryMode('enquire')}
+          onBookNow={() => setEnquiryMode('book')}
         />
       )}
 
-      {/* Enquiry Modal */}
-      {showEnquiry && (
-        <EnquiryModal vendor={vendor} onClose={() => setShowEnquiry(false)} />
+      {/* Enquiry / Book Now Modal */}
+      {enquiryMode && (
+        <EnquiryModal
+          vendor={vendor}
+          mode={enquiryMode}
+          onClose={() => setEnquiryMode(null)}
+        />
       )}
     </div>
   );

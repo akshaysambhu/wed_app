@@ -1,10 +1,21 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { usePlanning } from '../../context/PlanningContext.jsx';
 import { INSPIRATIONS, REAL_WEDDINGS, VENDORS, VENUES } from '../../data/mockData.js';
 
 export default function SearchOverlay() {
+  const navigate = useNavigate();
   const { searchQuery, setSearchQuery, closeModal, openModal, toggleSave, isSaved } = usePlanning();
   const [query, setQuery] = useState(searchQuery || '');
+
+  const shuffledVendors = useMemo(() => {
+    const arr = [...VENDORS];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }, []);
 
   useEffect(() => {
     setQuery(searchQuery || '');
@@ -22,14 +33,14 @@ export default function SearchOverlay() {
       item.couple.toLowerCase().includes(cleanQuery)
   );
 
-  // Filter Vendors
-  const matchedVendors = VENDORS.filter(
+  // Filter Vendors (randomized order)
+  const matchedVendors = shuffledVendors.filter(
     (v) =>
       !cleanQuery ||
       v.name.toLowerCase().includes(cleanQuery) ||
       v.category.toLowerCase().includes(cleanQuery) ||
       v.location.toLowerCase().includes(cleanQuery) ||
-      v.style.toLowerCase().includes(cleanQuery)
+      (v.style && v.style.toLowerCase().includes(cleanQuery))
   );
 
   // Filter Venues
@@ -109,7 +120,7 @@ export default function SearchOverlay() {
                     key={vendor.id}
                     onClick={() => {
                       closeModal();
-                      openModal('itemDetail', vendor);
+                      navigate(`/vendor/${vendor.slug || (vendor.id === 'vendor-1' ? 'stories-by-amal' : vendor.id)}`);
                     }}
                     className="p-3.5 rounded-xl bg-white border border-[#EAE3DA] hover:border-[#D4C5B9] cursor-pointer flex items-center space-x-3 transition-all"
                   >
@@ -121,6 +132,34 @@ export default function SearchOverlay() {
                       </div>
                       <h5 className="font-medium text-sm text-[#1C1917] truncate">{vendor.name}</h5>
                       <span className="text-xs text-[#57534E]">{vendor.priceFormatted}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Inspiration Matches (right below Vendors) */}
+          {matchedInspirations.length > 0 && (
+            <div>
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-[#8E4A49] mb-3">
+                Inspirations ({matchedInspirations.length})
+              </h4>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {matchedInspirations.map((item) => (
+                  <div
+                    key={item.id}
+                    onClick={() => {
+                      closeModal();
+                      openModal('itemDetail', item);
+                    }}
+                    className="relative aspect-[4/5] rounded-xl overflow-hidden bg-[#F4EFEA] group cursor-pointer"
+                  >
+                    <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                    <div className="absolute bottom-2 left-2 right-2 text-white">
+                      <span className="text-[10px] uppercase font-medium">{item.category}</span>
+                      <h6 className="font-serif text-xs font-medium truncate">{item.title}</h6>
                     </div>
                   </div>
                 ))}
@@ -148,34 +187,6 @@ export default function SearchOverlay() {
                     <div className="flex-1 min-w-0">
                       <h5 className="font-serif text-base font-semibold text-[#1C1917] truncate">{w.couple}</h5>
                       <p className="text-xs text-[#8C7E72]">{w.location} · {w.guests}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Inspiration Matches */}
-          {matchedInspirations.length > 0 && (
-            <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-[#8E4A49] mb-3">
-                Inspirations ({matchedInspirations.length})
-              </h4>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {matchedInspirations.map((item) => (
-                  <div
-                    key={item.id}
-                    onClick={() => {
-                      closeModal();
-                      openModal('itemDetail', item);
-                    }}
-                    className="relative aspect-[4/5] rounded-xl overflow-hidden bg-[#F4EFEA] group cursor-pointer"
-                  >
-                    <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                    <div className="absolute bottom-2 left-2 right-2 text-white">
-                      <span className="text-[10px] uppercase font-medium">{item.category}</span>
-                      <h6 className="font-serif text-xs font-medium truncate">{item.title}</h6>
                     </div>
                   </div>
                 ))}
