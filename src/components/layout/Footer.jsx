@@ -12,7 +12,7 @@ export default function Footer() {
           
           <div className="col-span-1 md:col-span-1">
             <Link to="/" className="font-serif text-2xl font-semibold text-white tracking-tight mb-4 inline-block">
-              PLAN MY MOMENTS
+              BloomyourMoments
             </Link>
             <p className="text-sm text-[#A39081] max-w-xs">
               Discover the people, places and ideas behind your celebration — then build the perfect team to bring it to life.
@@ -57,7 +57,7 @@ export default function Footer() {
         </div>
         
         <div className="border-t border-[#292524] mt-16 pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-[#78716C]">
-          <p>© {new Date().getFullYear()} Plan My Moments. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} BloomyourMoments. All rights reserved.</p>
           <div className="flex space-x-6 mt-4 md:mt-0">
             <a href="#" className="hover:text-white transition-colors">Instagram</a>
             <a href="#" className="hover:text-white transition-colors">Pinterest</a>

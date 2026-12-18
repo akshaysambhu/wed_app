@@ -43,7 +43,7 @@ export default function PeopleBehindMoments() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-14">
           <span className="text-xs uppercase tracking-widest text-[#8C7E72] font-semibold mb-2 block">
-            03 · The Plan My Moments Differentiator
+            03 · The BloomyourMoments Differentiator
           </span>
           <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#1C1917] tracking-tight">
             Love a moment? Find the people behind it.
@@ -146,7 +146,7 @@ export default function PeopleBehindMoments() {
                 </div>
 
                 <p className="text-xs text-[#57534E] leading-relaxed mb-6">
-                  {currentPin.vendor.description || 'Verified wedding professional registered on Plan My Moments ecosystem.'}
+                  {currentPin.vendor.description || 'Verified wedding professional registered on BloomyourMoments ecosystem.'}
                 </p>
               </div>
 

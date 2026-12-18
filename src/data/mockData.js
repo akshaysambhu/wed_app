@@ -1,4 +1,4 @@
-// Plan My Moments - Authentic Curated Mock Data
+// BloomyourMoments - Authentic Curated Mock Data
 
 export const INSPIRATIONS = [
   {

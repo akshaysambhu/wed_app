@@ -52,7 +52,7 @@ export default function ItemDetailModal() {
             </div>
 
             <p className="text-sm text-[#44403C] leading-relaxed mb-6 font-normal">
-              {item.description || 'Curated detail verified on Plan My Moments platform.'}
+              {item.description || 'Curated detail verified on BloomyourMoments platform.'}
             </p>
 
             {item.priceFormatted && (

@@ -89,7 +89,7 @@ export default function RealWeddingModal() {
                   The People Behind This Celebration
                 </h3>
                 <p className="text-xs text-[#8C7E72]">
-                  Every professional was verified and booked through Plan My Moments
+                  Every professional was verified and booked through BloomyourMoments
                 </p>
               </div>
             </div>

@@ -1,4 +1,4 @@
-// Stories by Amal — Full Vendor Data for Plan My Moments
+// Stories by Amal — Full Vendor Data for BloomyourMoments
 
 export const STORIES_BY_AMAL = {
   id: "stories-by-amal",

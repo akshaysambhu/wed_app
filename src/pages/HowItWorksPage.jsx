@@ -1,6 +1,6 @@
 /**
  * HowItWorksPage.jsx — /how-it-works
- * Premium How It Works explainer page for Plan My Moments
+ * Premium How It Works explainer page for BloomyourMoments
  *
  * SPECIFICATION:
  * Headline:
@@ -56,7 +56,7 @@ export default function HowItWorksPage() {
       number: '03',
       title: 'Discover',
       description: 'Find relevant vendors.',
-      details: 'Explore hundreds of curated regional vendors across Kochi, Kumarakom, Ernakulam, and Goa. Filter by location, budget tier, aesthetic style, verified couple ratings, and real portfolio galleries. Every vendor on Plan My Moments is vetted for reliability and craft.',
+      details: 'Explore hundreds of curated regional vendors across Kochi, Kumarakom, Ernakulam, and Goa. Filter by location, budget tier, aesthetic style, verified couple ratings, and real portfolio galleries. Every vendor on BloomyourMoments is vetted for reliability and craft.',
       icon: '🔍',
       badge: 'Step 3 · Curated Search',
       examples: ['Verified Portfolios', 'Real Past Weddings', 'Transparent Pricing', 'Verified Reviews'],
@@ -135,7 +135,7 @@ export default function HowItWorksPage() {
         <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-[#F5ECE8] text-[#8E4A49] mb-4 shadow-2xs">
             <span>✨</span>
-            <span>The Plan My Moments Journey</span>
+            <span>The BloomyourMoments Journey</span>
           </span>
           <h1 className="font-serif text-4xl sm:text-6xl text-[#1C1917] tracking-tight leading-tight mb-6">
             From an idea to a moment worth remembering.
@@ -277,7 +277,7 @@ export default function HowItWorksPage() {
                 Messenger-style private discussions, built right into the platform.
               </h2>
               <p className="text-sm sm:text-base text-[#57534E] leading-relaxed mb-6">
-                Planning a major event shouldn’t involve scattered WhatsApp screenshots, lost links, and disjointed conversations. Plan My Moments includes an interactive Facebook Messenger-style couple chat window anchored in the bottom-right corner of your screen.
+                Planning a major event shouldn’t involve scattered WhatsApp screenshots, lost links, and disjointed conversations. BloomyourMoments includes an interactive Facebook Messenger-style couple chat window anchored in the bottom-right corner of your screen.
               </p>
 
               {/* 4 Feature Points */}

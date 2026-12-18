@@ -1,6 +1,6 @@
 /**
  * CommunityRequestsPage.jsx — /community-requests & /post-request
- * Plan My Moments Community Requests page
+ * BloomyourMoments Community Requests page
  *
  * SPECIFICATION:
  * Purpose: Customers can post requests for services they cannot find.

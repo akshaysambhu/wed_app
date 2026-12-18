@@ -30,7 +30,7 @@ export default function ConnectPartnerPage() {
   const [searchUsername, setSearchUsername] = useState('@alex123');
   const [copiedLink, setCopiedLink] = useState(false);
 
-  const inviteLink = `https://planmymoments.com/connect?invite=pmm-${yourName.toLowerCase()}-alex-9821`;
+  const inviteLink = `https://bloomyourmoments.com/connect?invite=bym-${yourName.toLowerCase()}-alex-9821`;
 
   const handleCopyLink = () => {
     navigator.clipboard?.writeText(inviteLink);
@@ -344,7 +344,7 @@ export default function ConnectPartnerPage() {
                     <div className="pt-4 border-t border-[#F4EFEA] flex flex-wrap gap-2">
                       <button
                         onClick={() => {
-                          window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(`Hey! Connect with me on Plan My Moments to plan our wedding: ${inviteLink}`)}`, '_blank');
+                          window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(`Hey! Connect with me on BloomyourMoments to plan our wedding: ${inviteLink}`)}`, '_blank');
                         }}
                         className="px-4 py-2 bg-[#E7F6EC] text-[#1E7E34] text-xs font-semibold rounded-xl hover:bg-[#D4EDDA] transition-colors"
                       >
@@ -352,7 +352,7 @@ export default function ConnectPartnerPage() {
                       </button>
                       <button
                         onClick={() => {
-                          window.location.href = `mailto:?subject=${encodeURIComponent('Plan our wedding together on Plan My Moments')}&body=${encodeURIComponent(`Hey! Connect with me here: ${inviteLink}`)}`;
+                          window.location.href = `mailto:?subject=${encodeURIComponent('Plan our wedding together on BloomyourMoments')}&body=${encodeURIComponent(`Hey! Connect with me here: ${inviteLink}`)}`;
                         }}
                         className="px-4 py-2 bg-[#FAF8F5] text-[#57534E] border border-[#EAE3DA] text-xs font-semibold rounded-xl hover:bg-[#F4EFEA] transition-colors"
                       >

@@ -75,7 +75,7 @@ export default function EnquiryModal({ vendor, mode = 'enquire', onClose }) {
             <div className="bg-[#F4EFEA] border border-[#E8D4CF] rounded-xl px-5 py-3.5 flex items-start gap-3">
               <span className="text-[#8E4A49] mt-0.5">🔒</span>
               <p className="text-xs text-[#6B5E53] leading-relaxed">
-                Your enquiry is completely private. Only <strong>{vendor.name}</strong> will see your contact details. Plan My Moments does not share your information.
+                Your enquiry is completely private. Only <strong>{vendor.name}</strong> will see your contact details. BloomyourMoments does not share your information.
               </p>
             </div>
 

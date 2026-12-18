@@ -1,4 +1,4 @@
-// PlanningContext.jsx — Central state management for Plan My Moments
+// PlanningContext.jsx — Central state management for BloomyourMoments
 import { createContext, useContext, useState, useEffect } from 'react';
 import { INSPIRATIONS, VENDORS, VENUES, INITIAL_NOTES, DASHBOARD_INITIAL_STATE } from '../data/mockData.js';
 

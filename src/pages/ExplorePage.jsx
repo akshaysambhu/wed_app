@@ -1,6 +1,6 @@
 /**
  * ExplorePage.jsx — /explore & /search
- * Global Search & Explore Page for Plan My Moments
+ * Global Search & Explore Page for BloomyourMoments
  *
  * SPECIFICATION:
  * - Search across: Vendors, Venues, Services, Stories, Photos, Packages, Requests
